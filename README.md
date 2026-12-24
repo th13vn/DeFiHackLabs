@@ -3,7 +3,7 @@
 **Reproduce DeFi hack incidents using Foundry.**
 
 
-947 incidents included.
+949 incidents included.
 
 Let's make Web3 secure! Join [Discord](https://discord.gg/Fjyngakf3h)
 
@@ -55,7 +55,11 @@ If you appreciate our work, please consider donating. Even a small amount helps 
 
 ## List of Past DeFi Incidents
 
+[20261221 SynFutures](#20261221-synfutures---flash-loan-manipulation-of-the-pools-own-internal-amm-price-and-accounting-across-21-unprivileged-trader-accounts)
+
 [20261218 SKC](#20261218-skc---pair-skc-removed-by-earlier-sale-volume-then-the-pair-wbnb-bought-out)
+
+[20261217 CosmicSignatureGame](#20261217-cosmicsignaturegame---stale-deadline-lets-a-bid-after-an-expired-round-claim-the-main-prize-in-the-same-transaction)
 
 [20261216 TheCryptSpace](#20261216-thecryptspace---dividend-payout-swaps-with-no-minimum-output-and-can-be-triggered-by-anyone)
 
@@ -1991,6 +1995,29 @@ If you appreciate our work, please consider donating. Even a small amount helps 
 
 ---
 ### List of DeFi Hacks & POCs
+### 20261221 SynFutures - Flash-loan manipulation of the pool's own internal AMM price and accounting across 21 unprivileged trader accounts
+### Lost: ~306K USDC drained from the SynFutures V3 pool (attacker net ~301K USDC; ~5K left in the Gate)
+
+```sh
+forge test --contracts src/test/2026-12/SynFutures_exp.sol --evm-version cancun -vv
+```
+#### Contract
+[SynFutures_exp.sol](src/test/2026-12/SynFutures_exp.sol)
+
+Attacker: https://basescan.org/address/0x1cFf623a8828038E7A57Da40F07429705231d52d
+
+Attack Contract: https://basescan.org/address/0x14D5f0ceD0bC40265EdA6e2b5153bB6e34402798
+
+Vulnerable Contract: https://basescan.org/address/0x04d72Fb4803b4E02F14971e5bD092375Eb330749
+
+Attack Tx: https://basescan.org/tx/0x1a29b79b716a692d4fd9758a6f01dc88395ad95059f4ea2d27f643c6f645f894
+
+### Link reference
+
+https://www.cryptopolitan.com/synfutures-exploit-drains-610k-in-usdc-equal-to-28-of-its-tvl/
+
+---
+
 ### 20261218 SKC - Pair SKC removed by earlier sale volume, then the pair WBNB bought out
 
 ### Lost: ~110.97 WBNB (~48.1K USD) from the SKC/WBNB pair (attacker netted 38.4977 WBNB)
@@ -2003,6 +2030,31 @@ forge test --contracts ./src/test/2026-12/SKC_exp.sol -vvv --evm-version cancun
 ### Link reference
 
 https://x.com/exvulsec/status/2133888093392683341
+
+---
+
+### 20261217 CosmicSignatureGame - Stale deadline lets a bid after an expired round claim the main prize in the same transaction
+### Lost: ~12.39 ETH (~46K USD)
+
+A bid placed after a round's deadline has already passed only adds one time increment to the stored deadline instead of rebasing to the current block timestamp. When the deadline is already in the past by more than one increment, the single bid leaves it in the past, so the attacker becomes the last bidder and claims the main prize in the same transaction.
+
+```sh
+forge test --contracts src/test/2026-12/CosmicSignatureGame_exp.sol -vvv --evm-version cancun
+```
+#### Contract
+[CosmicSignatureGame_exp.sol](src/test/2026-12/CosmicSignatureGame_exp.sol)
+
+Attacker: https://arbiscan.io/address/0x194ed91aF11A0884bcd0ae8B66bF75572726f7FC
+
+Attack Contract: https://arbiscan.io/address/0xe89bFcdE839b8DB3dA7A9a637cc78f3a0ad93C59
+
+Vulnerable Contract: https://arbiscan.io/address/0x6a714Ae7B5b6eA520F6BCA23d2E609C4Fd5863F2
+
+Attack Tx: https://arbiscan.io/tx/0x4316456f1cd6a3ec9cc52c7360f9d7641ef55f15debaf07774498da975529f28
+
+### Link reference
+
+https://x.com/SlowMist_Team/status/2133411401456853314
 
 ---
 
